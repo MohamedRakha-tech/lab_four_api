@@ -1,0 +1,25 @@
+ARG RUBY_VERSION=4.0.2
+FROM docker.io/library/ruby:$RUBY_VERSION-slim
+
+WORKDIR /rails
+
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y \
+      build-essential git libvips libyaml-dev pkg-config \
+      curl libjemalloc2 sqlite3 && \
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
+COPY Gemfile Gemfile.lock ./
+RUN sed -i 's/^# source /source /' Gemfile && bundle install
+
+COPY . .
+
+RUN sed -i 's/^# source /source /' Gemfile && \
+    sed -i '/^PLATFORMS$/,/^$/{/^PLATFORMS$/n;/^  /d}' Gemfile.lock && \
+    sed -i '/^PLATFORMS$/a\  x86_64-linux-gnu' Gemfile.lock
+
+EXPOSE 3000
+
+ENTRYPOINT ["/rails/bin/docker-entrypoint"]
+
+CMD ["./bin/rails", "server", "-b", "0.0.0.0"]

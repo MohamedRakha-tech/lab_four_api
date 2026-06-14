@@ -1,0 +1,21 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./app:/rails/app
+      - ./config:/rails/config
+      - ./db:/rails/db
+      - ./lib:/rails/lib
+      - ./public:/rails/public
+      - ./test:/rails/test
+      - ./vendor:/rails/vendor
+      - bundle_data:/usr/local/bundle
+    environment:
+      RAILS_ENV: development
+
+volumes:
+  bundle_data:
